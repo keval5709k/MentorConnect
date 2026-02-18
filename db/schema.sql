@@ -1,8 +1,5 @@
 -- MentorConnect Database Schema
--- Run this file to set up the database
-
-CREATE DATABASE IF NOT EXISTS mentorconnect;
-USE mentorconnect;
+-- Run this in your TiDB Cloud SQL Editor
 
 -- Users table (all roles)
 CREATE TABLE IF NOT EXISTS Users (
@@ -20,7 +17,7 @@ CREATE TABLE IF NOT EXISTS MentorProfile (
   uid INT NOT NULL UNIQUE,
   company VARCHAR(150) DEFAULT '',
   experience INT DEFAULT 0,
-  bio TEXT DEFAULT '',
+  bio TEXT,
   verified_by_admin BOOLEAN DEFAULT FALSE,
   avatar_url VARCHAR(500) DEFAULT '',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -51,7 +48,7 @@ CREATE TABLE IF NOT EXISTS Sessions (
   session_time TIME NOT NULL,
   status ENUM('pending', 'approved', 'rejected', 'completed') DEFAULT 'pending',
   meeting_link VARCHAR(500) DEFAULT '',
-  notes TEXT DEFAULT '',
+  notes TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (mentor_id) REFERENCES MentorProfile(mid) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES Users(uid) ON DELETE CASCADE
