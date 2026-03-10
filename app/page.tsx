@@ -1,6 +1,7 @@
 'use client';
 
 import Navbar from './components/Navbar';
+import { Rocket, Search, ShieldCheck, CalendarCheck, Target, Link2, Shield, ArrowRight, CheckCircle2, Star, Heart } from 'lucide-react';
 
 export default function LandingPage() {
     return (
@@ -11,7 +12,7 @@ export default function LandingPage() {
                 <section className="hero">
                     <div className="container">
                         <div className="hero-content">
-                            <div className="hero-badge">🚀 The #1 Mentorship Platform</div>
+                            <div className="hero-badge"><Rocket size={16} /> The #1 Mentorship Platform</div>
                             <h1 className="hero-title">
                                 Find Your Perfect{' '}
                                 <span className="gradient-text">Mentor</span> &amp; Accelerate Growth
@@ -22,7 +23,7 @@ export default function LandingPage() {
                             </p>
                             <div className="hero-buttons">
                                 <a href="/register" className="btn btn-primary btn-lg">
-                                    Get Started Free →
+                                    Get Started Free <ArrowRight size={18} />
                                 </a>
                                 <a href="/login" className="btn btn-outline btn-lg">
                                     Sign In
@@ -43,7 +44,7 @@ export default function LandingPage() {
 
                             <div className="floating-card">
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <span style={{ fontSize: '1.2rem' }}>✅</span>
+                                    <CheckCircle2 size={20} style={{ color: 'var(--success)' }} />
                                     <div>
                                         <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>Session Booked</div>
                                         <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>Tomorrow at 3:00 PM</div>
@@ -53,7 +54,7 @@ export default function LandingPage() {
 
                             <div className="floating-card">
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <span style={{ fontSize: '1.2rem' }}>⭐</span>
+                                    <Star size={20} style={{ color: 'var(--warning)' }} />
                                     <div>
                                         <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>500+ Mentors</div>
                                         <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>Verified Professionals</div>
@@ -78,7 +79,7 @@ export default function LandingPage() {
 
                         <div className="features-grid">
                             <div className="feature-card">
-                                <div className="feature-icon">🔍</div>
+                                <div className="feature-icon"><Search size={24} /></div>
                                 <h3 className="feature-title">Swipe to Discover</h3>
                                 <p className="feature-desc">
                                     Browse mentor profiles with our intuitive swipe interface. Swipe right to connect, left to skip. Finding mentors has never been this fun.
@@ -86,7 +87,7 @@ export default function LandingPage() {
                             </div>
 
                             <div className="feature-card">
-                                <div className="feature-icon">✅</div>
+                                <div className="feature-icon"><ShieldCheck size={24} /></div>
                                 <h3 className="feature-title">Verified Mentors</h3>
                                 <p className="feature-desc">
                                     Every mentor is verified by our admin team. Rest assured you&apos;re connecting with genuine professionals and alumni.
@@ -94,7 +95,7 @@ export default function LandingPage() {
                             </div>
 
                             <div className="feature-card">
-                                <div className="feature-icon">📅</div>
+                                <div className="feature-icon"><CalendarCheck size={24} /></div>
                                 <h3 className="feature-title">Easy Booking</h3>
                                 <p className="feature-desc">
                                     Book sessions with available time slots. Mentors approve requests and provide meeting links — simple and seamless.
@@ -102,7 +103,7 @@ export default function LandingPage() {
                             </div>
 
                             <div className="feature-card">
-                                <div className="feature-icon">🎯</div>
+                                <div className="feature-icon"><Target size={24} /></div>
                                 <h3 className="feature-title">Skill Matching</h3>
                                 <p className="feature-desc">
                                     Filter mentors by skills, experience, and company. Find the perfect match for your learning goals and career aspirations.
@@ -110,7 +111,7 @@ export default function LandingPage() {
                             </div>
 
                             <div className="feature-card">
-                                <div className="feature-icon">🔗</div>
+                                <div className="feature-icon"><Link2 size={24} /></div>
                                 <h3 className="feature-title">Online Meetings</h3>
                                 <p className="feature-desc">
                                     Connect through Google Meet or Zoom. Mentors share meeting links—attend sessions from anywhere in the world.
@@ -118,7 +119,7 @@ export default function LandingPage() {
                             </div>
 
                             <div className="feature-card">
-                                <div className="feature-icon">🛡️</div>
+                                <div className="feature-icon"><Shield size={24} /></div>
                                 <h3 className="feature-title">Secure Platform</h3>
                                 <p className="feature-desc">
                                     Your data is protected with encrypted passwords and secure sessions. Role-based access ensures only authorized actions.
@@ -137,7 +138,7 @@ export default function LandingPage() {
                                 Join thousands of students and professionals who are accelerating their careers with MentorConnect.
                             </p>
                             <a href="/register" className="btn btn-primary btn-lg">
-                                Create Free Account →
+                                Create Free Account <ArrowRight size={18} />
                             </a>
                         </div>
                     </div>
@@ -145,8 +146,8 @@ export default function LandingPage() {
 
                 <footer style={{ padding: '40px 0', borderTop: '1px solid var(--border)', textAlign: 'center' }}>
                     <div className="container">
-                        <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                            © 2026 MentorConnect. Built with ❤️ for mentorship.
+                        <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                            © 2026 MentorConnect. Built with <Heart size={14} style={{ color: 'var(--danger)' }} /> for mentorship.
                         </p>
                     </div>
                 </footer>

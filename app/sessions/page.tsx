@@ -2,6 +2,7 @@
 
 import { useState, useEffect, FormEvent } from 'react';
 import Navbar from '../components/Navbar';
+import { Calendar, ArrowRight, Check, X, CheckCircle2, XCircle } from 'lucide-react';
 
 interface User {
     uid: number;
@@ -81,7 +82,7 @@ export default function SessionsPage() {
             body: JSON.stringify(bookForm),
         });
         if (res.ok) {
-            showToast('Session requested! 🎉');
+            showToast('Session requested!');
             setShowModal(false);
             setBookForm({ mentor_id: '', date: '', time: '', notes: '' });
             fetchData();
@@ -132,7 +133,7 @@ export default function SessionsPage() {
                 <div className="container">
                     <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                         <div>
-                            <h1 className="page-title">Sessions 📅</h1>
+                            <h1 className="page-title">Sessions</h1>
                             <p className="page-subtitle">
                                 {isMentor ? 'Manage your mentorship sessions' : 'View and book mentorship sessions'}
                             </p>
@@ -147,7 +148,7 @@ export default function SessionsPage() {
                     {sessions.length === 0 ? (
                         <div className="card">
                             <div className="empty-state">
-                                <div className="empty-state-icon">📅</div>
+                                <div className="empty-state-icon"><Calendar size={40} /></div>
                                 <p className="empty-state-text">No sessions yet</p>
                                 <p className="empty-state-sub">
                                     {isMentor ? 'Sessions will appear here when users book with you' : 'Book a session with a connected mentor to get started'}
@@ -188,7 +189,7 @@ export default function SessionsPage() {
                                             <td>{getStatusBadge(session.status)}</td>
                                             <td>
                                                 {session.meeting_link ? (
-                                                    <a href={session.meeting_link} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">Join →</a>
+                                                    <a href={session.meeting_link} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">Join <ArrowRight size={14} /></a>
                                                 ) : (
                                                     <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>—</span>
                                                 )}
@@ -196,8 +197,8 @@ export default function SessionsPage() {
                                             <td>
                                                 {isMentor && session.status === 'pending' && (
                                                     <div style={{ display: 'flex', gap: '6px' }}>
-                                                        <button className="btn btn-success btn-sm" onClick={() => handleSessionAction(session.session_id, 'approved')}>✓</button>
-                                                        <button className="btn btn-danger btn-sm" onClick={() => handleSessionAction(session.session_id, 'rejected')}>✕</button>
+                                                        <button className="btn btn-success btn-sm" onClick={() => handleSessionAction(session.session_id, 'approved')}><Check size={14} /></button>
+                                                        <button className="btn btn-danger btn-sm" onClick={() => handleSessionAction(session.session_id, 'rejected')}><X size={14} /></button>
                                                     </div>
                                                 )}
                                                 {isMentor && session.status === 'approved' && (
@@ -224,7 +225,7 @@ export default function SessionsPage() {
                     <div className="modal" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">
                             <h2 className="modal-title">Book a Session</h2>
-                            <button className="modal-close" onClick={() => setShowModal(false)}>✕</button>
+                            <button className="modal-close" onClick={() => setShowModal(false)}><X size={16} /></button>
                         </div>
 
                         <form onSubmit={handleBook}>
@@ -266,7 +267,7 @@ export default function SessionsPage() {
 
             {toast && (
                 <div className={`toast ${toast.type}`}>
-                    {toast.type === 'success' ? '✅' : '❌'} {toast.message}
+                    {toast.type === 'success' ? <CheckCircle2 size={16} /> : <XCircle size={16} />} {toast.message}
                 </div>
             )}
         </>

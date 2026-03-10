@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Navbar from '../components/Navbar';
+import { Users, GraduationCap, Clock, Calendar } from 'lucide-react';
 
 interface Stats {
     totalUsers: number;
@@ -42,28 +43,28 @@ export default function AdminDashboard() {
             <div className="page-wrapper">
                 <div className="container">
                     <div className="page-header">
-                        <h1 className="page-title">Admin Dashboard 🛡️</h1>
+                        <h1 className="page-title">Admin Dashboard</h1>
                         <p className="page-subtitle">Platform overview and management</p>
                     </div>
 
                     <div className="dashboard-grid">
                         <div className="stat-card purple">
-                            <div className="stat-icon">👥</div>
+                            <div className="stat-icon"><Users size={28} /></div>
                             <div className="stat-value">{stats.totalUsers}</div>
                             <div className="stat-label">Total Users</div>
                         </div>
                         <div className="stat-card teal">
-                            <div className="stat-icon">🎓</div>
+                            <div className="stat-icon"><GraduationCap size={28} /></div>
                             <div className="stat-value">{stats.totalMentors}</div>
                             <div className="stat-label">Total Mentors</div>
                         </div>
                         <div className="stat-card pink">
-                            <div className="stat-icon">⏳</div>
+                            <div className="stat-icon"><Clock size={28} /></div>
                             <div className="stat-value">{stats.pendingMentors}</div>
                             <div className="stat-label">Pending Verification</div>
                         </div>
                         <div className="stat-card green">
-                            <div className="stat-icon">📅</div>
+                            <div className="stat-icon"><Calendar size={28} /></div>
                             <div className="stat-value">{stats.totalSessions}</div>
                             <div className="stat-label">Total Sessions</div>
                         </div>
@@ -73,14 +74,14 @@ export default function AdminDashboard() {
                         <div className="card">
                             <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '20px' }}>Quick Actions</h3>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                                <a href="/admin/mentors" className="btn btn-outline" style={{ justifyContent: 'flex-start' }}>
-                                    🎓 Manage Mentors
+                                <a href="/admin/mentors" className="btn btn-outline" style={{ justifyContent: 'flex-start', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <GraduationCap size={16} /> Manage Mentors
                                     {stats.pendingMentors > 0 && (
                                         <span className="badge badge-warning" style={{ marginLeft: 'auto' }}>{stats.pendingMentors} pending</span>
                                     )}
                                 </a>
-                                <a href="/admin/users" className="btn btn-outline" style={{ justifyContent: 'flex-start' }}>
-                                    👥 Manage Users
+                                <a href="/admin/users" className="btn btn-outline" style={{ justifyContent: 'flex-start', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <Users size={16} /> Manage Users
                                 </a>
                             </div>
                         </div>

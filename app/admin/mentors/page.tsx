@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Navbar from '../../components/Navbar';
+import { GraduationCap, Check, X, CheckCircle2, XCircle } from 'lucide-react';
 
 interface Mentor {
     mid: number;
@@ -47,7 +48,7 @@ export default function AdminMentorsPage() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ mid, verified }),
         });
-        showToast(verified ? 'Mentor approved! ✅' : 'Mentor rejected');
+        showToast(verified ? 'Mentor approved!' : 'Mentor rejected');
         fetchMentors();
     }
 
@@ -69,7 +70,7 @@ export default function AdminMentorsPage() {
             <div className="page-wrapper">
                 <div className="container">
                     <div className="page-header">
-                        <h1 className="page-title">Manage Mentors 🎓</h1>
+                        <h1 className="page-title">Manage Mentors</h1>
                         <p className="page-subtitle">Verify and manage mentor profiles</p>
                     </div>
 
@@ -101,8 +102,8 @@ export default function AdminMentorsPage() {
                                             )}
                                         </div>
                                         <div style={{ display: 'flex', gap: '8px' }}>
-                                            <button className="btn btn-success btn-sm" onClick={() => handleVerify(mentor.mid, true)}>✓ Approve</button>
-                                            <button className="btn btn-danger btn-sm" onClick={() => handleVerify(mentor.mid, false)}>✕ Reject</button>
+                                            <button className="btn btn-success btn-sm" onClick={() => handleVerify(mentor.mid, true)}><Check size={14} /> Approve</button>
+                                            <button className="btn btn-danger btn-sm" onClick={() => handleVerify(mentor.mid, false)}><X size={14} /> Reject</button>
                                         </div>
                                     </div>
                                 ))}
@@ -117,7 +118,7 @@ export default function AdminMentorsPage() {
                     {verified.length === 0 ? (
                         <div className="card">
                             <div className="empty-state">
-                                <div className="empty-state-icon">🎓</div>
+                                <div className="empty-state-icon"><GraduationCap size={40} /></div>
                                 <p className="empty-state-text">No verified mentors yet</p>
                             </div>
                         </div>
@@ -164,7 +165,7 @@ export default function AdminMentorsPage() {
 
             {toast && (
                 <div className={`toast ${toast.type}`}>
-                    {toast.type === 'success' ? '✅' : '❌'} {toast.message}
+                    {toast.type === 'success' ? <CheckCircle2 size={16} /> : <XCircle size={16} />} {toast.message}
                 </div>
             )}
         </>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Navbar from '../components/Navbar';
+import { Search, Calendar, X, Heart, CheckCircle2, XCircle, Sparkles, Keyboard } from 'lucide-react';
 
 interface Mentor {
     mid: number;
@@ -107,7 +108,7 @@ export default function DiscoverPage() {
             if (action === 'connect') {
                 setBookingMentor(mentor);
                 setShowBooking(true);
-                showToast(`Connected with ${mentor.name}! 🎉`, 'success');
+                showToast(`Connected with ${mentor.name}!`, 'success');
             } else {
                 showToast(`Skipped ${mentor.name}`, 'error');
             }
@@ -131,7 +132,7 @@ export default function DiscoverPage() {
             });
 
             if (res.ok) {
-                showToast(`Session requested with ${bookingMentor.name}! 📅`, 'success');
+                showToast(`Session requested with ${bookingMentor.name}!`, 'success');
             } else {
                 showToast('Failed to book session', 'error');
             }
@@ -231,7 +232,7 @@ export default function DiscoverPage() {
             <div className="page-wrapper">
                 <div className="container">
                     <div className="page-header">
-                        <h1 className="page-title">Discover Mentors ✨</h1>
+                        <h1 className="page-title">Discover Mentors</h1>
                         <p className="page-subtitle">Swipe right to connect, left to skip</p>
                     </div>
 
@@ -239,7 +240,7 @@ export default function DiscoverPage() {
                         {/* Filter Sidebar */}
                         <div className="swipe-sidebar">
                             <div className="card">
-                                <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '20px' }}>🔍 Filters</h3>
+                                <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}><Search size={16} /> Filters</h3>
 
                                 <div className="filter-section">
                                     <div className="filter-title">Skill</div>
@@ -273,7 +274,7 @@ export default function DiscoverPage() {
                                 </div>
 
                                 <div style={{ marginTop: '16px', padding: '12px', fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
-                                    <strong style={{ color: 'var(--text-secondary)' }}>⌨️ Shortcuts</strong><br />
+                                    <strong style={{ color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}><Keyboard size={14} /> Shortcuts</strong><br />
                                     → or Enter = Connect<br />
                                     ← or Esc = Skip
                                 </div>
@@ -347,14 +348,14 @@ export default function DiscoverPage() {
                                     </div>
 
                                     <div className="swipe-actions">
-                                        <button className="swipe-btn pass" onClick={() => handleSwipe('skip')}>✕</button>
-                                        <button className="swipe-btn connect" onClick={() => handleSwipe('connect')}>💜</button>
+                                        <button className="swipe-btn pass" onClick={() => handleSwipe('skip')}><X size={28} /></button>
+                                        <button className="swipe-btn connect" onClick={() => handleSwipe('connect')}><Heart size={28} /></button>
                                     </div>
                                 </>
                             ) : (
                                 <div className="card" style={{ width: '100%', maxWidth: '400px' }}>
                                     <div className="empty-state">
-                                        <div className="empty-state-icon">🔍</div>
+                                        <div className="empty-state-icon"><Search size={40} /></div>
                                         <p className="empty-state-text">No more mentors to discover</p>
                                         <p className="empty-state-sub">Try adjusting your filters or check back later</p>
                                     </div>
@@ -370,8 +371,8 @@ export default function DiscoverPage() {
                 <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) closeBookingModal(); }}>
                     <div className="modal">
                         <div className="modal-header">
-                            <h3 className="modal-title">📅 Book a Session</h3>
-                            <button className="modal-close" onClick={closeBookingModal}>✕</button>
+                            <h3 className="modal-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><Calendar size={18} /> Book a Session</h3>
+                            <button className="modal-close" onClick={closeBookingModal}><X size={16} /></button>
                         </div>
 
                         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px', padding: '16px', background: 'rgba(108, 92, 231, 0.1)', borderRadius: 'var(--radius-md)' }}>
@@ -441,7 +442,7 @@ export default function DiscoverPage() {
 
             {toast && (
                 <div className={`toast ${toast.type}`}>
-                    {toast.type === 'success' ? '✅' : '❌'} {toast.message}
+                    {toast.type === 'success' ? <CheckCircle2 size={16} /> : <XCircle size={16} />} {toast.message}
                 </div>
             )}
         </>

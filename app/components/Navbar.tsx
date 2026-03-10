@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
+import { useTheme } from './ThemeProvider';
+import { Sun, Moon } from 'lucide-react';
 
 interface User {
     uid: number;
@@ -20,6 +22,7 @@ export default function Navbar() {
     const [menuOpen, setMenuOpen] = useState(false);
     const router = useRouter();
     const pathname = usePathname();
+    const { theme, toggleTheme } = useTheme();
 
     useEffect(() => {
         fetchUser();
@@ -86,6 +89,14 @@ export default function Navbar() {
                 </div>
 
                 <div className="navbar-user">
+                    <button
+                        className="theme-toggle"
+                        onClick={toggleTheme}
+                        title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+                        aria-label="Toggle theme"
+                    >
+                        {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+                    </button>
                     {user ? (
                         <>
                             <div className="navbar-avatar">{getInitials(user.name)}</div>

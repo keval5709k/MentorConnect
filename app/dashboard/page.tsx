@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '../components/Navbar';
+import { Users, Calendar, Clock, CheckCircle2, Inbox, GraduationCap, ArrowRight, Pencil, Check, X, ShieldCheck } from 'lucide-react';
 
 interface User {
     uid: number;
@@ -110,28 +111,28 @@ function UserDashboard({ user }: { user: User }) {
             <div className="page-wrapper">
                 <div className="container">
                     <div className="page-header">
-                        <h1 className="page-title">Welcome back, {user.name} 👋</h1>
+                        <h1 className="page-title">Welcome back, {user.name}</h1>
                         <p className="page-subtitle">Here&apos;s your mentorship overview</p>
                     </div>
 
                     <div className="dashboard-grid">
                         <div className="stat-card purple">
-                            <div className="stat-icon">🤝</div>
+                            <div className="stat-icon"><Users size={28} /></div>
                             <div className="stat-value">{connections.length}</div>
                             <div className="stat-label">Connections</div>
                         </div>
                         <div className="stat-card teal">
-                            <div className="stat-icon">📅</div>
+                            <div className="stat-icon"><Calendar size={28} /></div>
                             <div className="stat-value">{upcomingSessions.length}</div>
                             <div className="stat-label">Upcoming Sessions</div>
                         </div>
                         <div className="stat-card pink">
-                            <div className="stat-icon">⏳</div>
+                            <div className="stat-icon"><Clock size={28} /></div>
                             <div className="stat-value">{pendingSessions.length}</div>
                             <div className="stat-label">Pending Requests</div>
                         </div>
                         <div className="stat-card green">
-                            <div className="stat-icon">✅</div>
+                            <div className="stat-icon"><CheckCircle2 size={28} /></div>
                             <div className="stat-value">{sessions.filter((s) => s.status === 'completed').length}</div>
                             <div className="stat-label">Completed</div>
                         </div>
@@ -145,7 +146,7 @@ function UserDashboard({ user }: { user: User }) {
                     {upcomingSessions.length === 0 ? (
                         <div className="card">
                             <div className="empty-state">
-                                <div className="empty-state-icon">📅</div>
+                                <div className="empty-state-icon"><Calendar size={40} /></div>
                                 <p className="empty-state-text">No upcoming sessions</p>
                                 <p className="empty-state-sub">
                                     <a href="/discover" style={{ color: 'var(--primary-light)' }}>Discover mentors</a> to book your first session
@@ -167,7 +168,7 @@ function UserDashboard({ user }: { user: User }) {
                                     <div className="session-actions">
                                         <span className="badge badge-success">Approved</span>
                                         {session.meeting_link && (
-                                            <a href={session.meeting_link} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">Join →</a>
+                                            <a href={session.meeting_link} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">Join <ArrowRight size={14} /></a>
                                         )}
                                     </div>
                                 </div>
@@ -282,28 +283,28 @@ function MentorDashboard({ user }: { user: User }) {
             <div className="page-wrapper">
                 <div className="container">
                     <div className="page-header">
-                        <h1 className="page-title">Mentor Dashboard 🎓</h1>
+                        <h1 className="page-title">Mentor Dashboard</h1>
                         <p className="page-subtitle">
                             {profile?.verified_by_admin
-                                ? <span className="badge badge-success">✓ Verified Mentor</span>
-                                : <span className="badge badge-warning">⏳ Pending Verification</span>
+                                ? <span className="badge badge-success"><ShieldCheck size={12} style={{ marginRight: '4px' }} /> Verified Mentor</span>
+                                : <span className="badge badge-warning"><Clock size={12} style={{ marginRight: '4px' }} /> Pending Verification</span>
                             }
                         </p>
                     </div>
 
                     <div className="dashboard-grid">
                         <div className="stat-card purple">
-                            <div className="stat-icon">📥</div>
+                            <div className="stat-icon"><Inbox size={28} /></div>
                             <div className="stat-value">{pendingSessions.length}</div>
                             <div className="stat-label">Pending Requests</div>
                         </div>
                         <div className="stat-card teal">
-                            <div className="stat-icon">📅</div>
+                            <div className="stat-icon"><Calendar size={28} /></div>
                             <div className="stat-value">{approvedSessions.length}</div>
                             <div className="stat-label">Upcoming Sessions</div>
                         </div>
                         <div className="stat-card green">
-                            <div className="stat-icon">✅</div>
+                            <div className="stat-icon"><CheckCircle2 size={28} /></div>
                             <div className="stat-value">{sessions.filter((s) => s.status === 'completed').length}</div>
                             <div className="stat-label">Completed</div>
                         </div>
@@ -312,7 +313,7 @@ function MentorDashboard({ user }: { user: User }) {
                     <div className="section-header">
                         <h2 className="section-title">Your Profile</h2>
                         <button className="btn btn-outline btn-sm" onClick={() => setEditing(!editing)}>
-                            {editing ? 'Cancel' : '✏️ Edit Profile'}
+                            {editing ? 'Cancel' : <><Pencil size={14} /> Edit Profile</>}
                         </button>
                     </div>
 
@@ -382,8 +383,8 @@ function MentorDashboard({ user }: { user: User }) {
                                             </div>
                                         </div>
                                         <div className="session-actions">
-                                            <button className="btn btn-success btn-sm" onClick={() => handleSession(session.session_id, 'approved')}>✓ Approve</button>
-                                            <button className="btn btn-danger btn-sm" onClick={() => handleSession(session.session_id, 'rejected')}>✕ Reject</button>
+                                            <button className="btn btn-success btn-sm" onClick={() => handleSession(session.session_id, 'approved')}><Check size={14} /> Approve</button>
+                                            <button className="btn btn-danger btn-sm" onClick={() => handleSession(session.session_id, 'rejected')}><X size={14} /> Reject</button>
                                         </div>
                                     </div>
                                 ))}
@@ -397,7 +398,7 @@ function MentorDashboard({ user }: { user: User }) {
                     {approvedSessions.length === 0 ? (
                         <div className="card">
                             <div className="empty-state">
-                                <div className="empty-state-icon">📅</div>
+                                <div className="empty-state-icon"><Calendar size={40} /></div>
                                 <p className="empty-state-text">No upcoming sessions</p>
                             </div>
                         </div>
