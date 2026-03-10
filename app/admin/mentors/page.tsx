@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Navbar from '../../components/Navbar';
 import { GraduationCap, Check, X, CheckCircle2, XCircle } from 'lucide-react';
 
@@ -24,11 +25,26 @@ interface Toast {
 export default function AdminMentorsPage() {
     const [mentors, setMentors] = useState<Mentor[]>([]);
     const [loading, setLoading] = useState(true);
+    const [authorized, setAuthorized] = useState(false);
     const [toast, setToast] = useState<Toast | null>(null);
+    const router = useRouter();
 
     useEffect(() => {
-        fetchMentors();
+        checkAuth();
     }, []);
+
+    async function checkAuth() {
+        try {
+            const res = await fetch('/api/auth/me');
+            if (!res.ok) { router.push('/login'); return; }
+            const data = await res.json();
+            if (data.user?.role !== 'admin') { router.push('/dashboard'); return; }
+            setAuthorized(true);
+            fetchMentors();
+        } catch {
+            router.push('/login');
+        }
+    }
 
     async function fetchMentors() {
         const res = await fetch('/api/admin/mentors');
@@ -55,7 +71,7 @@ export default function AdminMentorsPage() {
     const pending = mentors.filter((m) => !m.verified_by_admin);
     const verified = mentors.filter((m) => m.verified_by_admin);
 
-    if (loading) {
+    if (!authorized || loading) {
         return (
             <>
                 <Navbar />

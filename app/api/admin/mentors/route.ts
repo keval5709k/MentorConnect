@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
       JOIN Users u ON mp.uid = u.uid
       LEFT JOIN MentorSkills ms ON mp.mid = ms.mid
       LEFT JOIN Skills s ON ms.sid = s.sid
-      GROUP BY mp.mid
+      GROUP BY mp.mid, mp.uid, mp.company, mp.experience, mp.bio, mp.verified_by_admin, u.name, u.email
       ORDER BY mp.verified_by_admin ASC, mp.created_at DESC
     `);
 

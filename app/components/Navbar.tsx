@@ -68,6 +68,7 @@ export default function Navbar() {
             { href: '/admin', label: 'Dashboard' },
             { href: '/admin/mentors', label: 'Mentors' },
             { href: '/admin/users', label: 'Users' },
+            { href: '/admin/sessions', label: 'Sessions' },
         ],
     };
 

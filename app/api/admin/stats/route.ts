@@ -16,6 +16,23 @@ export async function GET(request: NextRequest) {
     const [[{ totalSessions }]] = await pool.query<RowDataPacket[]>('SELECT COUNT(*) as totalSessions FROM Sessions');
     const [[{ completedSessions }]] = await pool.query<RowDataPacket[]>("SELECT COUNT(*) as completedSessions FROM Sessions WHERE status = 'completed'");
     const [[{ approvedSessions }]] = await pool.query<RowDataPacket[]>("SELECT COUNT(*) as approvedSessions FROM Sessions WHERE status = 'approved'");
+    const [[{ pendingSessions }]] = await pool.query<RowDataPacket[]>("SELECT COUNT(*) as pendingSessions FROM Sessions WHERE status = 'pending'");
+
+    // Recent users (last 5)
+    const [recentUsers] = await pool.query<RowDataPacket[]>(
+      'SELECT uid, name, email, role, created_at FROM Users ORDER BY created_at DESC LIMIT 5'
+    );
+
+    // Recent sessions (last 5)
+    const [recentSessions] = await pool.query<RowDataPacket[]>(`
+      SELECT s.session_id, s.session_date, s.session_time, s.status,
+             u.name as user_name, mu.name as mentor_name
+      FROM Sessions s
+      JOIN Users u ON s.user_id = u.uid
+      JOIN MentorProfile mp ON s.mentor_id = mp.mid
+      JOIN Users mu ON mp.uid = mu.uid
+      ORDER BY s.created_at DESC LIMIT 5
+    `);
 
     return NextResponse.json({
       totalUsers,
@@ -24,6 +41,9 @@ export async function GET(request: NextRequest) {
       totalSessions,
       completedSessions,
       approvedSessions,
+      pendingSessions,
+      recentUsers,
+      recentSessions,
     });
   } catch (error) {
     console.error('Admin stats error:', error);
