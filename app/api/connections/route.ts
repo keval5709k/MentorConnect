@@ -37,7 +37,8 @@ export async function GET(request: NextRequest) {
 
   try {
     const [connections] = await pool.query<RowDataPacket[]>(`
-      SELECT c.*, u.name as mentor_name, mp.company, mp.experience, mp.mid,
+      SELECT c.id, c.user_id, c.mentor_id, c.status, c.created_at,
+             u.name as mentor_name, mp.company, mp.experience, mp.mid,
              GROUP_CONCAT(s.skill_name) as skills
       FROM Connections c
       JOIN MentorProfile mp ON c.mentor_id = mp.mid
@@ -45,7 +46,7 @@ export async function GET(request: NextRequest) {
       LEFT JOIN MentorSkills ms ON mp.mid = ms.mid
       LEFT JOIN Skills s ON ms.sid = s.sid
       WHERE c.user_id = ? AND c.status = 'pending'
-      GROUP BY c.id
+      GROUP BY c.id, c.user_id, c.mentor_id, c.status, c.created_at, u.name, mp.company, mp.experience, mp.mid
     `, [user.uid]);
 
     const result = connections.map((c) => ({

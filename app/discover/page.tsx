@@ -9,6 +9,7 @@ interface Mentor {
     company: string;
     experience: number;
     bio: string;
+    avatar_url: string;
     skills: string[];
 }
 
@@ -31,6 +32,12 @@ export default function DiscoverPage() {
     const [loading, setLoading] = useState(true);
     const [swipeDirection, setSwipeDirection] = useState<string | null>(null);
     const [toast, setToast] = useState<Toast | null>(null);
+    const [showBooking, setShowBooking] = useState(false);
+    const [bookingMentor, setBookingMentor] = useState<Mentor | null>(null);
+    const [bookingDate, setBookingDate] = useState('');
+    const [bookingTime, setBookingTime] = useState('');
+    const [bookingNotes, setBookingNotes] = useState('');
+    const [bookingLoading, setBookingLoading] = useState(false);
     const cardRef = useRef<HTMLDivElement>(null);
     const dragStart = useRef({ x: 0, y: 0 });
     const dragOffset = useRef({ x: 0, y: 0 });
@@ -53,6 +60,22 @@ export default function DiscoverPage() {
         fetchMentors();
         fetchSkills();
     }, [fetchMentors]);
+
+    // Keyboard shortcuts
+    useEffect(() => {
+        function handleKeyDown(e: KeyboardEvent) {
+            if (showBooking) return; // Don't handle when modal is open
+            if (e.key === 'ArrowRight' || e.key === 'Enter') {
+                e.preventDefault();
+                handleSwipe('connect');
+            } else if (e.key === 'ArrowLeft' || e.key === 'Escape') {
+                e.preventDefault();
+                handleSwipe('skip');
+            }
+        }
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    });
 
     async function fetchSkills() {
         const res = await fetch('/api/skills');
@@ -80,11 +103,52 @@ export default function DiscoverPage() {
         setTimeout(() => {
             setSwipeDirection(null);
             setCurrentIndex((prev) => prev + 1);
-            showToast(
-                action === 'connect' ? `Connected with ${mentor.name}! 🎉` : `Skipped ${mentor.name}`,
-                action === 'connect' ? 'success' : 'error'
-            );
+
+            if (action === 'connect') {
+                setBookingMentor(mentor);
+                setShowBooking(true);
+                showToast(`Connected with ${mentor.name}! 🎉`, 'success');
+            } else {
+                showToast(`Skipped ${mentor.name}`, 'error');
+            }
         }, 300);
+    }
+
+    async function handleBookSession() {
+        if (!bookingMentor || !bookingDate || !bookingTime) return;
+        setBookingLoading(true);
+
+        try {
+            const res = await fetch('/api/sessions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    mentor_id: bookingMentor.mid,
+                    date: bookingDate,
+                    time: bookingTime,
+                    notes: bookingNotes,
+                }),
+            });
+
+            if (res.ok) {
+                showToast(`Session requested with ${bookingMentor.name}! 📅`, 'success');
+            } else {
+                showToast('Failed to book session', 'error');
+            }
+        } catch {
+            showToast('Failed to book session', 'error');
+        }
+
+        setBookingLoading(false);
+        closeBookingModal();
+    }
+
+    function closeBookingModal() {
+        setShowBooking(false);
+        setBookingMentor(null);
+        setBookingDate('');
+        setBookingTime('');
+        setBookingNotes('');
     }
 
     function handleMouseDown(e: React.MouseEvent) {
@@ -154,6 +218,11 @@ export default function DiscoverPage() {
         handleMouseUp();
     }
 
+    // Get tomorrow's date as min for booking
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const minDate = tomorrow.toISOString().split('T')[0];
+
     const currentMentor = mentors[currentIndex];
 
     return (
@@ -202,6 +271,12 @@ export default function DiscoverPage() {
                                         <strong style={{ color: 'var(--text-primary)' }}>{mentors.length - currentIndex}</strong> mentors remaining
                                     </div>
                                 </div>
+
+                                <div style={{ marginTop: '16px', padding: '12px', fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+                                    <strong style={{ color: 'var(--text-secondary)' }}>⌨️ Shortcuts</strong><br />
+                                    → or Enter = Connect<br />
+                                    ← or Esc = Skip
+                                </div>
                             </div>
                         </div>
 
@@ -245,7 +320,16 @@ export default function DiscoverPage() {
 
                                             <div className="swipe-card-header">
                                                 <div className="swipe-card-avatar">
-                                                    {currentMentor.name?.split(' ').map((w) => w[0]).join('').slice(0, 2)}
+                                                    {currentMentor.avatar_url ? (
+                                                        // eslint-disable-next-line @next/next/no-img-element
+                                                        <img
+                                                            src={currentMentor.avatar_url}
+                                                            alt={currentMentor.name}
+                                                            style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }}
+                                                        />
+                                                    ) : (
+                                                        currentMentor.name?.split(' ').map((w) => w[0]).join('').slice(0, 2)
+                                                    )}
                                                 </div>
                                             </div>
                                             <div className="swipe-card-body">
@@ -280,6 +364,80 @@ export default function DiscoverPage() {
                     </div>
                 </div>
             </div>
+
+            {/* Session Booking Modal */}
+            {showBooking && bookingMentor && (
+                <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) closeBookingModal(); }}>
+                    <div className="modal">
+                        <div className="modal-header">
+                            <h3 className="modal-title">📅 Book a Session</h3>
+                            <button className="modal-close" onClick={closeBookingModal}>✕</button>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px', padding: '16px', background: 'rgba(108, 92, 231, 0.1)', borderRadius: 'var(--radius-md)' }}>
+                            <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'var(--gradient-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, color: 'white', fontSize: '1.1rem', flexShrink: 0, overflow: 'hidden' }}>
+                                {bookingMentor.avatar_url ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img src={bookingMentor.avatar_url} alt={bookingMentor.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                ) : (
+                                    bookingMentor.name?.[0]
+                                )}
+                            </div>
+                            <div>
+                                <div style={{ fontWeight: 600 }}>{bookingMentor.name}</div>
+                                <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                                    {bookingMentor.company} · {bookingMentor.experience}yr experience
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="form-group">
+                            <label className="form-label">Date</label>
+                            <input
+                                className="form-input"
+                                type="date"
+                                value={bookingDate}
+                                min={minDate}
+                                onChange={(e) => setBookingDate(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label className="form-label">Time</label>
+                            <input
+                                className="form-input"
+                                type="time"
+                                value={bookingTime}
+                                onChange={(e) => setBookingTime(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label className="form-label">Notes (optional)</label>
+                            <textarea
+                                className="form-textarea"
+                                placeholder="What would you like to discuss?"
+                                value={bookingNotes}
+                                onChange={(e) => setBookingNotes(e.target.value)}
+                                rows={3}
+                            />
+                        </div>
+
+                        <div className="modal-footer">
+                            <button className="btn btn-outline" onClick={closeBookingModal}>
+                                Skip for now
+                            </button>
+                            <button
+                                className="btn btn-primary"
+                                onClick={handleBookSession}
+                                disabled={!bookingDate || !bookingTime || bookingLoading}
+                            >
+                                {bookingLoading ? 'Booking...' : 'Book Session'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {toast && (
                 <div className={`toast ${toast.type}`}>

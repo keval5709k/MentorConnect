@@ -10,6 +10,7 @@ interface MentorRow extends RowDataPacket {
   bio: string;
   name: string;
   email: string;
+  avatar_url: string;
   skills: string | null;
 }
 
@@ -23,7 +24,7 @@ export async function GET(request: NextRequest) {
     const experience = searchParams.get('experience');
 
     let query = `
-      SELECT mp.mid, mp.company, mp.experience, mp.bio,
+      SELECT mp.mid, mp.company, mp.experience, mp.bio, mp.avatar_url,
              u.name, u.email,
              GROUP_CONCAT(DISTINCT s.skill_name) as skills
       FROM MentorProfile mp
@@ -53,7 +54,7 @@ export async function GET(request: NextRequest) {
     )`;
     params.push(user.uid);
 
-    query += ` GROUP BY mp.mid ORDER BY mp.experience DESC`;
+    query += ` GROUP BY mp.mid, mp.company, mp.experience, mp.bio, mp.avatar_url, u.name, u.email ORDER BY mp.experience DESC`;
 
     const [mentors] = await pool.query<MentorRow[]>(query, params);
 
