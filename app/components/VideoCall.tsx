@@ -18,9 +18,10 @@ export default function VideoCall({ sessionId, onCallEnd, userName, role }: Vide
   
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
+  
   const peerInstance = useRef<any>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
-  const retryTimeoutRef = useRef<any>(null);
+  const currentCallRef = useRef<any>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && !window.isSecureContext) {
@@ -30,6 +31,7 @@ export default function VideoCall({ sessionId, onCallEnd, userName, role }: Vide
 
     let isMounted = true;
     let peer: any = null;
+    let retryTimer: any = null;
 
     const setupMediaAndPeer = async () => {
       try {
@@ -44,64 +46,84 @@ export default function VideoCall({ sessionId, onCallEnd, userName, role }: Vide
           localVideoRef.current.srcObject = stream;
         }
 
-        // Dynamically import PeerJS so Next.js SSR doesn't crash on "window is undefined"
+        // Dynamically import PeerJS 
         const PeerJS = (await import('peerjs')).default;
         
-        const myPeerId = `mentorconnect-session-${sessionId}-${role}`;
-        const targetPeerId = role === 'mentor' ? `mentorconnect-session-${sessionId}-student` : `mentorconnect-session-${sessionId}-mentor`;
+        const myPeerId = `mentorconnect-v2-session-${sessionId}-${role}`;
+        const targetPeerId = role === 'mentor' ? `mentorconnect-v2-session-${sessionId}-student` : `mentorconnect-v2-session-${sessionId}-mentor`;
         
         peer = new PeerJS(myPeerId);
         peerInstance.current = peer;
 
+        const attachStream = (remoteStream: MediaStream) => {
+            if (!isMounted) return;
+            setIsConnected(true);
+            if (remoteVideoRef.current) {
+              remoteVideoRef.current.srcObject = remoteStream;
+              remoteVideoRef.current.play().catch(e => console.error('Video auto-play blocked:', e));
+            }
+        };
+
         const callTarget = () => {
-          if (!isMounted || isConnected) return;
+          if (!isMounted || currentCallRef.current) return;
+          
           const call = peer.call(targetPeerId, stream);
           if (call) {
+            currentCallRef.current = call;
+            
             call.on('stream', (remoteStream: MediaStream) => {
-              if (!isMounted) return;
-              setIsConnected(true);
-              if (remoteVideoRef.current) {
-                remoteVideoRef.current.srcObject = remoteStream;
-              }
+                attachStream(remoteStream);
             });
             call.on('close', () => {
-              if (isMounted) setIsConnected(false);
+              if (isMounted) {
+                  setIsConnected(false);
+                  currentCallRef.current = null;
+              }
             });
             call.on('error', () => {
-               // ignore call specific errors
+               currentCallRef.current = null;
             });
           }
         };
 
         peer.on('open', () => {
-          // Immediately try to call
-          callTarget();
+          // Rule: To prevent infinite connection loops, only the Student initiates the outgoing call.
+          // The Mentor just patiently waits for the student's call.
+          if (role === 'student') {
+             callTarget();
+          }
         });
 
-        // Answer incoming calls automatically
+        // Answer incoming calls
         peer.on('call', (call: any) => {
+          // If we are already in a call, ignore
+          if (currentCallRef.current) return;
+          
+          currentCallRef.current = call;
           call.answer(stream);
           call.on('stream', (remoteStream: MediaStream) => {
-            if (!isMounted) return;
-            setIsConnected(true);
-            if (remoteVideoRef.current) {
-              remoteVideoRef.current.srcObject = remoteStream;
-            }
+             attachStream(remoteStream);
+          });
+          call.on('close', () => {
+             if (isMounted) {
+                 setIsConnected(false);
+                 currentCallRef.current = null;
+             }
           });
         });
 
-        // If target isn't online yet, PeerJS throws peer-unavailable. Catch and retry.
+        // Loop if the target is offline
         peer.on('error', (err: any) => {
-          if (err.type === 'peer-unavailable') {
-             clearTimeout(retryTimeoutRef.current);
-             retryTimeoutRef.current = setTimeout(() => {
+          if (err.type === 'peer-unavailable' && role === 'student') {
+             // Mentor is not online yet! Try again in 3 seconds.
+             currentCallRef.current = null;
+             clearTimeout(retryTimer);
+             retryTimer = setTimeout(() => {
                 callTarget();
              }, 3000);
           } else {
-             console.error('PeerJS Error:', err);
-             if (err.type !== 'unavailable-id') {
-                // If it's a fatal network error, we could show it, but usually we just want to suppress noise.
-             }
+             console.error('PeerJS Network Error:', err);
+             // Let it silently pass for non-fatal errors
           }
         });
 
@@ -117,7 +139,10 @@ export default function VideoCall({ sessionId, onCallEnd, userName, role }: Vide
 
     return () => {
       isMounted = false;
-      clearTimeout(retryTimeoutRef.current);
+      clearTimeout(retryTimer);
+      if (currentCallRef.current) {
+         currentCallRef.current.close();
+      }
       if (localStreamRef.current) {
         localStreamRef.current.getTracks().forEach(t => t.stop());
       }
@@ -125,7 +150,7 @@ export default function VideoCall({ sessionId, onCallEnd, userName, role }: Vide
         peerInstance.current.destroy();
       }
     };
-  }, [sessionId, role, isConnected]);
+  }, [sessionId, role]);
 
   const toggleAudio = () => {
     if (localStreamRef.current) {
@@ -154,14 +179,14 @@ export default function VideoCall({ sessionId, onCallEnd, userName, role }: Vide
   if (loadError) {
     return (
       <div className="video-loading" style={{ position: 'fixed', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#0B0F19', zIndex: 9999 }}>
-        <p style={{ fontSize: '1.2rem', fontWeight: 600, color: '#EF4444' }}>Error: {loadError}</p>
+        <p style={{ fontSize: '1.2rem', fontWeight: 600, color: '#EF4444', maxWidth: '500px', textAlign: 'center' }}>Error: {loadError}</p>
         <button className="btn btn-primary" style={{ marginTop: '16px' }} onClick={onCallEnd}>Back to Sessions</button>
       </div>
     );
   }
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: '#000' }}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: '#0B0F19' }}>
       
       {/* Remote Video (Background full screen) */}
       <video
@@ -172,18 +197,19 @@ export default function VideoCall({ sessionId, onCallEnd, userName, role }: Vide
           width: '100%',
           height: '100%',
           objectFit: 'cover',
-          display: isConnected ? 'block' : 'none'
+          display: isConnected ? 'block' : 'none',
+          backgroundColor: '#0B0F19' // Fallback inside the tag
         }}
       />
 
       {/* Waiting screen when not connected */}
       {!isConnected && (
-        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'white' }}>
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'white', background: '#0B0F19' }}>
            <div style={{ padding: '24px', borderRadius: '50%', background: '#1E293B', marginBottom: '16px', animation: 'pulse 2s infinite' }}>
              <User size={48} color="#94A3B8" />
            </div>
            <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>Waiting for {role === 'mentor' ? 'Student' : 'Mentor'}...</h2>
-           <p style={{ color: '#94A3B8', marginTop: '8px' }}>Your secure peer-to-peer room is active.</p>
+           <p style={{ color: '#94A3B8', marginTop: '8px' }}>Secure peer-to-peer connection active.</p>
         </div>
       )}
 
@@ -199,7 +225,8 @@ export default function VideoCall({ sessionId, onCallEnd, userName, role }: Vide
           border: '2px solid rgba(255,255,255,0.1)',
           boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
           background: '#1E293B',
-          transition: 'all 0.3s ease'
+          transition: 'all 0.3s ease',
+          zIndex: 10
       }}>
         <video
           ref={localVideoRef}
@@ -233,7 +260,8 @@ export default function VideoCall({ sessionId, onCallEnd, userName, role }: Vide
         background: 'rgba(15, 23, 42, 0.8)',
         backdropFilter: 'blur(10px)',
         borderRadius: '100px',
-        border: '1px solid rgba(255,255,255,0.1)'
+        border: '1px solid rgba(255,255,255,0.1)',
+        zIndex: 20
       }}>
         <button 
           onClick={toggleAudio}
