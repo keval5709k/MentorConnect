@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useTheme } from './ThemeProvider';
-import { Sun, Moon } from 'lucide-react';
+import { Sun, Moon, RefreshCw } from 'lucide-react';
 
 interface User {
     uid: number;
@@ -90,6 +90,15 @@ export default function Navbar() {
                 </div>
 
                 <div className="navbar-user">
+                    <button
+                        className="theme-toggle"
+                        onClick={() => window.location.reload()}
+                        title="Hard Refresh Page"
+                        aria-label="Refresh page"
+                        style={{ marginRight: '8px' }}
+                    >
+                        <RefreshCw size={18} />
+                    </button>
                     <button
                         className="theme-toggle"
                         onClick={toggleTheme}
