@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '../components/Navbar';
-import { Users, Calendar, Clock, CheckCircle2, Inbox, GraduationCap, ArrowRight, Pencil, Check, X, ShieldCheck } from 'lucide-react';
+import { Users, Calendar, Clock, CheckCircle2, Inbox, GraduationCap, ArrowRight, Pencil, Check, X, ShieldCheck, Video } from 'lucide-react';
 
 interface User {
     uid: number;
@@ -154,6 +154,23 @@ function UserDashboard({ user }: { user: User }) {
     tomorrow.setDate(tomorrow.getDate() + 1);
     const minDate = tomorrow.toISOString().split('T')[0];
 
+    function isInCallWindow(session: Session): boolean {
+        if (session.status !== 'approved') return false;
+        try {
+            const d = new Date(session.session_date);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            const dateStr = `${year}-${month}-${day}`;
+            
+            const sessionStart = new Date(`${dateStr}T${session.session_time}`);
+            const now = new Date();
+            const windowStart = new Date(sessionStart.getTime() - 2 * 60 * 1000);
+            const windowEnd = new Date(sessionStart.getTime() + 30 * 60 * 1000);
+            return now >= windowStart && now <= windowEnd;
+        } catch { return false; }
+    }
+
     const upcomingSessions = sessions.filter((s) => s.status === 'approved');
     const pendingSessions = sessions.filter((s) => s.status === 'pending');
 
@@ -221,6 +238,9 @@ function UserDashboard({ user }: { user: User }) {
                                         <span className="badge badge-success">Approved</span>
                                         {session.meeting_link && (
                                             <a href={session.meeting_link} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">Join <ArrowRight size={14} /></a>
+                                        )}
+                                        {isInCallWindow(session) && (
+                                            <a href={`/video/${session.session_id}`} className="btn btn-success btn-sm"><Video size={14} /> Start Call</a>
                                         )}
                                     </div>
                                 </div>
@@ -380,6 +400,23 @@ function MentorDashboard({ user }: { user: User }) {
     const pendingSessions = sessions.filter((s) => s.status === 'pending');
     const approvedSessions = sessions.filter((s) => s.status === 'approved');
 
+    function isInCallWindow(session: Session): boolean {
+        if (session.status !== 'approved') return false;
+        try {
+            const d = new Date(session.session_date);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            const dateStr = `${year}-${month}-${day}`;
+            
+            const sessionStart = new Date(`${dateStr}T${session.session_time}`);
+            const now = new Date();
+            const windowStart = new Date(sessionStart.getTime() - 2 * 60 * 1000);
+            const windowEnd = new Date(sessionStart.getTime() + 30 * 60 * 1000);
+            return now >= windowStart && now <= windowEnd;
+        } catch { return false; }
+    }
+
     return (
         <>
             <Navbar />
@@ -518,6 +555,9 @@ function MentorDashboard({ user }: { user: User }) {
                                     </div>
                                     <div className="session-actions">
                                         <span className="badge badge-success">Approved</span>
+                                        {isInCallWindow(session) && (
+                                            <a href={`/video/${session.session_id}`} className="btn btn-success btn-sm"><Video size={14} /> Start Call</a>
+                                        )}
                                         <button className="btn btn-success btn-sm" onClick={() => {
                                             const link = prompt('Enter meeting link:');
                                             if (link) handleSession(session.session_id, undefined, link);

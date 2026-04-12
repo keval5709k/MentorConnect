@@ -77,3 +77,15 @@ INSERT IGNORE INTO Skills (skill_name) VALUES
 ('Data Science'), ('UI/UX Design'), ('Cloud Computing'), ('DevOps'),
 ('Mobile Development'), ('Blockchain'), ('Cybersecurity'),
 ('Project Management'), ('Product Management'), ('System Design');
+
+-- Video Call Signaling (WebRTC handshake)
+CREATE TABLE IF NOT EXISTS VideoSignaling (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  session_id INT NOT NULL,
+  sender_uid INT NOT NULL,
+  type ENUM('offer', 'answer', 'ice-candidate') NOT NULL,
+  payload JSON NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (session_id) REFERENCES Sessions(session_id) ON DELETE CASCADE,
+  FOREIGN KEY (sender_uid) REFERENCES Users(uid) ON DELETE CASCADE
+);
