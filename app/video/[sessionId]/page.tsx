@@ -86,6 +86,7 @@ export default function VideoPage({ params }: { params: Promise<{ sessionId: str
     <VideoCall
       sessionId={roomData.session_id}
       userName={roomData.userName}
+      role={roomData.role}
       onCallEnd={handleCallEnd}
     />
   );
