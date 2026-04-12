@@ -40,7 +40,7 @@ export default function VideoPage({ params }: { params: Promise<{ sessionId: str
         if (!session) throw new Error('Session not found or not authorized');
         if (session.status !== 'approved') throw new Error('Session is not fully approved yet');
 
-        const isMentor = session.mentor_uid === userData.user?.uid;
+        const isMentor = userData.user?.role === 'mentor';
         
         setRoomData({
             session_id: session.session_id,
