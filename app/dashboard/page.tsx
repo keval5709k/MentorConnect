@@ -86,6 +86,13 @@ export default function DashboardPage() {
 function UserDashboard({ user }: { user: User }) {
     const [sessions, setSessions] = useState<Session[]>([]);
     const [connections, setConnections] = useState<Connection[]>([]);
+    const [showBooking, setShowBooking] = useState(false);
+    const [bookingMentor, setBookingMentor] = useState<Connection | null>(null);
+    const [bookingDate, setBookingDate] = useState('');
+    const [bookingTime, setBookingTime] = useState('');
+    const [bookingNotes, setBookingNotes] = useState('');
+    const [bookingLoading, setBookingLoading] = useState(false);
+    const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
     useEffect(() => {
         fetchData();
@@ -101,6 +108,51 @@ function UserDashboard({ user }: { user: User }) {
         setSessions(sessData.sessions || []);
         setConnections(connData.connections || []);
     }
+
+    function showToast(message: string, type: 'success' | 'error' = 'success') {
+        setToast({ message, type });
+        setTimeout(() => setToast(null), 3000);
+    }
+
+    function openBooking(conn: Connection) {
+        setBookingMentor(conn);
+        setBookingDate('');
+        setBookingTime('');
+        setBookingNotes('');
+        setShowBooking(true);
+    }
+
+    async function handleBookSession() {
+        if (!bookingMentor || !bookingDate || !bookingTime) return;
+        setBookingLoading(true);
+        try {
+            const res = await fetch('/api/sessions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    mentor_id: bookingMentor.mid,
+                    date: bookingDate,
+                    time: bookingTime,
+                    notes: bookingNotes,
+                }),
+            });
+            if (res.ok) {
+                showToast(`Session requested with ${bookingMentor.mentor_name}!`);
+                fetchData();
+            } else {
+                const data = await res.json();
+                showToast(data.error || 'Failed to book session', 'error');
+            }
+        } catch {
+            showToast('Failed to book session', 'error');
+        }
+        setBookingLoading(false);
+        setShowBooking(false);
+    }
+
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const minDate = tomorrow.toISOString().split('T')[0];
 
     const upcomingSessions = sessions.filter((s) => s.status === 'approved');
     const pendingSessions = sessions.filter((s) => s.status === 'pending');
@@ -191,11 +243,14 @@ function UserDashboard({ user }: { user: User }) {
                                                 <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{conn.company}</div>
                                             </div>
                                         </div>
-                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '16px' }}>
                                             {conn.skills?.map((s) => (
                                                 <span key={s} className="skill-tag" style={{ fontSize: '0.75rem', padding: '3px 10px' }}>{s}</span>
                                             ))}
                                         </div>
+                                        <button className="btn btn-primary btn-sm" style={{ width: '100%' }} onClick={() => openBooking(conn)}>
+                                            <Calendar size={14} /> Book Session
+                                        </button>
                                     </div>
                                 ))}
                             </div>
@@ -203,6 +258,54 @@ function UserDashboard({ user }: { user: User }) {
                     )}
                 </div>
             </div>
+
+            {/* Booking Modal */}
+            {showBooking && bookingMentor && (
+                <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) setShowBooking(false); }}>
+                    <div className="modal">
+                        <div className="modal-header">
+                            <h3 className="modal-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><Calendar size={18} /> Book a Session</h3>
+                            <button className="modal-close" onClick={() => setShowBooking(false)}><X size={16} /></button>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px', padding: '16px', background: 'rgba(108, 92, 231, 0.1)', borderRadius: 'var(--radius-md)' }}>
+                            <div className="session-avatar" style={{ flexShrink: 0 }}>{bookingMentor.mentor_name?.[0]}</div>
+                            <div>
+                                <div style={{ fontWeight: 600 }}>{bookingMentor.mentor_name}</div>
+                                <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{bookingMentor.company}</div>
+                            </div>
+                        </div>
+
+                        <div className="form-group">
+                            <label className="form-label">Date</label>
+                            <input className="form-input" type="date" value={bookingDate} min={minDate} onChange={(e) => setBookingDate(e.target.value)} />
+                        </div>
+
+                        <div className="form-group">
+                            <label className="form-label">Time</label>
+                            <input className="form-input" type="time" value={bookingTime} onChange={(e) => setBookingTime(e.target.value)} />
+                        </div>
+
+                        <div className="form-group">
+                            <label className="form-label">Notes (optional)</label>
+                            <textarea className="form-textarea" placeholder="What would you like to discuss?" value={bookingNotes} onChange={(e) => setBookingNotes(e.target.value)} rows={3} />
+                        </div>
+
+                        <div className="modal-footer">
+                            <button className="btn btn-outline" onClick={() => setShowBooking(false)}>Cancel</button>
+                            <button className="btn btn-primary" onClick={handleBookSession} disabled={!bookingDate || !bookingTime || bookingLoading}>
+                                {bookingLoading ? 'Booking...' : 'Book Session'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {toast && (
+                <div className={`toast ${toast.type}`}>
+                    {toast.type === 'success' ? <CheckCircle2 size={16} /> : <X size={16} />} {toast.message}
+                </div>
+            )}
         </>
     );
 }

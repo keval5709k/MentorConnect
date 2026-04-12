@@ -134,7 +134,8 @@ export default function DiscoverPage() {
             if (res.ok) {
                 showToast(`Session requested with ${bookingMentor.name}!`, 'success');
             } else {
-                showToast('Failed to book session', 'error');
+                const data = await res.json();
+                showToast(data.error || 'Failed to book session', 'error');
             }
         } catch {
             showToast('Failed to book session', 'error');
@@ -357,7 +358,10 @@ export default function DiscoverPage() {
                                     <div className="empty-state">
                                         <div className="empty-state-icon"><Search size={40} /></div>
                                         <p className="empty-state-text">No more mentors to discover</p>
-                                        <p className="empty-state-sub">Try adjusting your filters or check back later</p>
+                                        <p className="empty-state-sub">Try adjusting your filters or refresh to see skipped mentors</p>
+                                        <button className="btn btn-primary" style={{ marginTop: '16px' }} onClick={() => fetchMentors()}>
+                                            Refresh Mentors
+                                        </button>
                                     </div>
                                 </div>
                             )}

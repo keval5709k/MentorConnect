@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
     }
 
     query += ` AND mp.mid NOT IN (
-      SELECT c.mentor_id FROM Connections c WHERE c.user_id = ?
+      SELECT c.mentor_id FROM Connections c WHERE c.user_id = ? AND c.status != 'rejected'
     )`;
     params.push(user.uid);
 

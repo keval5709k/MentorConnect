@@ -54,6 +54,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Mentor, date, and time are required' }, { status: 400 });
     }
 
+    const [existing] = await pool.query<RowDataPacket[]>(
+      'SELECT session_id FROM Sessions WHERE mentor_id = ? AND session_date = ? AND session_time = ? AND status != ?',
+      [mentor_id, date, time, 'rejected']
+    );
+
+    if (existing.length > 0) {
+      return NextResponse.json({ error: 'Time slot already booked for this mentor' }, { status: 409 });
+    }
+
     await pool.query(
       'INSERT INTO Sessions (mentor_id, user_id, session_date, session_time, notes) VALUES (?, ?, ?, ?, ?)',
       [mentor_id, user.uid, date, time, notes || '']

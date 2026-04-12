@@ -12,13 +12,13 @@ export async function POST(request: NextRequest) {
 
     if (action === 'connect') {
       await pool.query(
-        'INSERT IGNORE INTO Connections (user_id, mentor_id) VALUES (?, ?)',
-        [user.uid, mentor_id]
+        'INSERT INTO Connections (user_id, mentor_id, status) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE status = VALUES(status)',
+        [user.uid, mentor_id, 'pending']
       );
       return NextResponse.json({ message: 'Connection request sent' });
     } else if (action === 'skip') {
       await pool.query(
-        'INSERT IGNORE INTO Connections (user_id, mentor_id, status) VALUES (?, ?, ?)',
+        'INSERT INTO Connections (user_id, mentor_id, status) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE status = VALUES(status)',
         [user.uid, mentor_id, 'rejected']
       );
       return NextResponse.json({ message: 'Mentor skipped' });
@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
       JOIN Users u ON mp.uid = u.uid
       LEFT JOIN MentorSkills ms ON mp.mid = ms.mid
       LEFT JOIN Skills s ON ms.sid = s.sid
-      WHERE c.user_id = ? AND c.status = 'pending'
+      WHERE c.user_id = ? AND c.status IN ('pending', 'accepted')
       GROUP BY c.id, c.user_id, c.mentor_id, c.status, c.created_at, u.name, mp.company, mp.experience, mp.mid
     `, [user.uid]);
 

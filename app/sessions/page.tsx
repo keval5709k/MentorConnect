@@ -87,7 +87,8 @@ export default function SessionsPage() {
             setBookForm({ mentor_id: '', date: '', time: '', notes: '' });
             fetchData();
         } else {
-            showToast('Failed to book session', 'error');
+            const data = await res.json();
+            showToast(data.error || 'Failed to book session', 'error');
         }
         setBooking(false);
     }
@@ -188,7 +189,7 @@ export default function SessionsPage() {
                                             <td>{session.session_time?.slice(0, 5)}</td>
                                             <td>{getStatusBadge(session.status)}</td>
                                             <td>
-                                                {session.meeting_link ? (
+                                                {session.meeting_link && session.status !== 'completed' ? (
                                                     <a href={session.meeting_link} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">Join <ArrowRight size={14} /></a>
                                                 ) : (
                                                     <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>—</span>
