@@ -1,7 +1,7 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { jwtVerify } from 'jose';
 
-const protectedPaths: string[] = ['/dashboard', '/discover', '/sessions', '/admin'];
+const protectedPaths: string[] = ['/dashboard', '/discover', '/sessions', '/admin', '/video'];
 const adminPaths: string[] = ['/admin'];
 
 export async function middleware(request: NextRequest) {
@@ -33,5 +33,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/discover/:path*', '/sessions/:path*', '/admin/:path*'],
+  matcher: ['/dashboard/:path*', '/discover/:path*', '/sessions/:path*', '/admin/:path*', '/video/:path*'],
 };

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, FormEvent } from 'react';
 import Navbar from '../components/Navbar';
-import { Calendar, ArrowRight, Check, X, CheckCircle2, XCircle } from 'lucide-react';
+import { Calendar, ArrowRight, Check, X, CheckCircle2, XCircle, Video } from 'lucide-react';
 
 interface User {
     uid: number;
@@ -116,6 +116,23 @@ export default function SessionsPage() {
         return <span className={`badge ${map[status] || ''}`}>{status}</span>;
     }
 
+    function isInCallWindow(session: Session): boolean {
+        if (session.status !== 'approved') return false;
+        try {
+            const d = new Date(session.session_date);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            const dateStr = `${year}-${month}-${day}`;
+            
+            const sessionStart = new Date(`${dateStr}T${session.session_time}`);
+            const now = new Date();
+            const windowStart = new Date(sessionStart.getTime() - 2 * 60 * 1000);
+            const windowEnd = new Date(sessionStart.getTime() + 30 * 60 * 1000);
+            return now >= windowStart && now <= windowEnd;
+        } catch { return false; }
+    }
+
     if (loading) {
         return (
             <>
@@ -189,11 +206,17 @@ export default function SessionsPage() {
                                             <td>{session.session_time?.slice(0, 5)}</td>
                                             <td>{getStatusBadge(session.status)}</td>
                                             <td>
-                                                {session.meeting_link && session.status !== 'completed' ? (
-                                                    <a href={session.meeting_link} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">Join <ArrowRight size={14} /></a>
-                                                ) : (
-                                                    <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>—</span>
-                                                )}
+                                                <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                                                    {session.meeting_link && session.status !== 'completed' && (
+                                                        <a href={session.meeting_link} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">Join <ArrowRight size={14} /></a>
+                                                    )}
+                                                    {isInCallWindow(session) && (
+                                                        <a href={`/video/${session.session_id}`} className="btn btn-success btn-sm"><Video size={14} /> Start Call</a>
+                                                    )}
+                                                    {!session.meeting_link && !isInCallWindow(session) && (
+                                                        <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>—</span>
+                                                    )}
+                                                </div>
                                             </td>
                                             <td>
                                                 {isMentor && session.status === 'pending' && (
